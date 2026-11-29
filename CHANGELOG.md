@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.29.2-clepsydra.1](https://github.com/zytact/clepsydra/compare/v1.28.3-clepsydra.2...v1.29.2-clepsydra.1) (2026-11-29)
+
+
+### Features
+
+* enhance ExcludedModelsPicker and related components with improved rule editing and state management ([3866a16](https://github.com/zytact/clepsydra/commit/3866a16878b04c19627ef0db06a33f5cd79878cf))
+
+
+### Bug Fixes
+
+* **quota:** show upstream's verification link in pool error rows ([417475b](https://github.com/zytact/clepsydra/commit/417475be465d5b6b38e4bf24a5f92dcdee12078c))
+* **routing:** keep quota-only credentials off the routing board ([600a442](https://github.com/zytact/clepsydra/commit/600a44287d0be0eada93342d9ecf7126618779e3))
+
 ## [1.28.3-clepsydra.2](https://github.com/zytact/clepsydra/compare/v1.28.3-clepsydra.1...v1.28.3-clepsydra.2) (2026-11-24)
 
 
