@@ -92,6 +92,7 @@ const credential = (authIndex: string): AuthFileItem => ({
   name: 'one.json',
   type: 'codex',
   authIndex,
+  quotaOnly: false,
 });
 
 describe('credential refresh action lifecycle', () => {
