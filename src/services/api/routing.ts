@@ -204,7 +204,7 @@ const stripJsonExtension = (name: string): string =>
 
 function credentialMember(file: AuthFileItem): RoutingMember | null {
   const name = readText(file.name);
-  if (!name) return null;
+  if (!name || file.quotaOnly) return null;
   // Identity fallback matches the credential page: email, then project, then the file name.
   // Never show account fields: API-key credentials may expose the key through them.
   const base = stripJsonExtension(name);

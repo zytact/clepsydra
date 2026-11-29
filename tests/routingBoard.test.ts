@@ -62,6 +62,7 @@ const RAW = {
 const FILES: AuthFileItem[] = [
   { name: 'main.json', type: 'codex', email: 'main@example.com', priority: 0 },
   { name: 'runtime', type: 'gemini', runtimeOnly: true, priority: 0 },
+  { name: 'antigravity-cli', type: 'antigravity', runtimeOnly: true, quotaOnly: true },
   {
     name: 'cool.json',
     type: 'codex',
@@ -119,6 +120,7 @@ describe('routing board reading', () => {
     expect(compat?.modelSource).toEqual({ type: 'list', models: ['deepseek-v4'] });
     expect(byKey.get('cred:main.json')?.name).toBe('main@example.com');
     expect(byKey.get('cred:runtime')?.locked).toBe(true);
+    expect(byKey.has('cred:antigravity-cli')).toBe(false);
     // Masked keys only: the raw key never reaches display fields.
     expect(JSON.stringify(members.map((member) => [member.name, member.detail]))).not.toContain(
       'sk-codex-aaaa'
