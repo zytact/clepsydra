@@ -5,9 +5,9 @@ import { ChevronDown, RefreshCw } from 'lucide-react';
 import type { ResolvedTheme } from '@/types';
 import { LoginSourceTag } from '@/components/common/LoginSourceTag';
 import { loginSourceText } from '@/utils/loginSource';
-import { resolveQuotaErrorMessage } from '@/utils/quota';
 import { QuotaCard } from '../components/QuotaCard';
-import type { QuotaCardState } from '../providers';
+import { QuotaErrorMessage } from '../components/QuotaErrorMessage';
+import { QUOTA_ADAPTERS, type QuotaCardState } from '../providers';
 import type { QuotaFileEntry } from '../logic';
 import {
   DAY_MS,
@@ -158,14 +158,11 @@ export function AccountsTable({
             const disabled = Boolean(entry.file.disabled);
             const notice = notices.get(key);
             const loading = row.quota?.status === 'loading';
-            const error =
-              row.quota?.status === 'error'
-                ? resolveQuotaErrorMessage(t, row.quota.errorStatus, row.quota.error ?? '')
-                : null;
+            const failedQuota = row.quota?.status === 'error' ? row.quota : null;
             const lastAt = account ? lastReadingAt(account) : null;
             const status = disabled
               ? { tone: 'dim', text: t('quota_pool.status_disabled') }
-              : error
+              : failedQuota
                 ? { tone: 'error', text: t('quota_pool.status_error') }
                 : notice
                   ? {
@@ -310,10 +307,15 @@ export function AccountsTable({
                     </div>
                   </td>
                 </tr>
-                {error && !expanded && (
+                {failedQuota && !expanded && (
                   <tr className={styles.errorLine}>
                     <td colSpan={columns}>
-                      <div className={styles.errorBox}>{error}</div>
+                      <div className={styles.errorBox}>
+                        <QuotaErrorMessage
+                          quota={failedQuota}
+                          i18nPrefix={QUOTA_ADAPTERS[entry.type].i18nPrefix}
+                        />
+                      </div>
                     </td>
                   </tr>
                 )}

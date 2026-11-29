@@ -8,6 +8,7 @@ One file per user-facing feature of the Clepsydra panel. Each says how a user re
 | App shell | [shell.md](shell.md) | Sidebar, collapse handle, header theme and language menus |
 | Quota | [quota.md](quota.md) | Sidebar "Quota Management", `#/quota` |
 | Auth files | [auth-files.md](auth-files.md) | Sidebar "Auth Files", `#/auth-files` |
+| Routing | [routing.md](routing.md) | Sidebar "Routing", `#/routing` |
 | Dashboard | [dashboard.md](dashboard.md) | Sidebar "Dashboard", `#/`, `#/dashboard` |
 
 A proof covers every entry point its feature lists.
