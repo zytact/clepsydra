@@ -25,7 +25,7 @@ node $V/drive.mjs eval '[...document.querySelectorAll("[draggable]")].map(e=>e.i
 node $V/drive.mjs shot "$EVIDENCE/routing.png"
 ```
 
-Proof: one card per routable member, and none for the quota-only account the Auth Files page tags "From Antigravity CLI". The shares in a tier add up to 100%.
+Proof: one card per routable member, and none for the quota-only account the Auth Files page tags "From Antigravity CLI". Under round-robin and weighted round-robin, the serving tier's shares add up to about 100% (each is rounded to one decimal). Fill first shows no shares.
 
 ## Gotchas
 
