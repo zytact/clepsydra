@@ -12,6 +12,8 @@ Per-account quota for every OAuth provider the proxy holds, read through the Man
 - Next reset is the earliest reset time among accounts that are not blocked, with the projected gain at that time, which can be +0%. It reads "None scheduled" only when no such account has a reset time.
 - Controls: Remaining/Drain rate, Burn rate 1h/3h/6h (6h by default), Future usage (Same as now, Usual, Stop now) and Accounts (stacked) on one row. The "Nov 14 to Nov 28" label with ‹ Earlier/Today/Later › always sits on its own row below them.
 - Accounts table: Account, Plan, Weight, one column per window, Status, Actions (Refresh, Details). Details expands the upstream quota card.
+- A row whose quota failed shows a red error line under it, with the same text as the upstream quota card ("Failed to load quota: ..."). When Google asks an Antigravity account to verify itself (a 403 with a validation URL), the line ends with an "Open verification link" anchor to accounts.google.com.
+- Providers without charts (xAI, Devin, Copilot, Meta, plugins) get a card with the accounts table only, no stats or chart.
 - Plan cell: a Claude account with banked manual resets shows a second line under the plan, such as "1 reset, 21d left" (count, then whole days until the soonest one expires). It shows nothing when no grant has resets left, and appears about 2s after that row's quota loads.
 - "Refresh all credentials" loads every card.
 - Antigravity pool: one window per quota bucket, labeled "<group> · <window>" such as "Gemini models · Weekly limit". Disabled buckets are skipped. Recorded history lines up with live windows by bucket id. A window shows only while some account's latest reading (live or recorded) still has it, so a bucket Google retired, like the old separate `gemini-argon-wtu-weekly`, drops out instead of drawing "0% of 0%". Windows are ordered by group then shortest duration: Gemini models (5-hour, Weekly), Gemini Argon (Weekly, only on tiers that still report it), then Claude and GPT models (5-hour, Weekly).
@@ -57,6 +59,7 @@ Proof: the header reads `N credentials · N loaded`, every card shows its window
 - "Reset limits" spends a real reset credit on the live account. Never click it during verification.
 - The live proxy holds one Claude account and one Antigravity CLI quota-only account, so the Claude and Antigravity tabs have data and other provider tabs show 0.
 - Live data here has one Claude account whose pools empty in the future. "Empty now" and a chart "XX blocked" marker need a pool already at 0 or a block that starts during the projection, so they are often not reachable. While an account is blocked by its weekly limit, the tooltip's "blocked by Weekly limit" line is the visible alternative.
+- The error line and its verification link need an account whose quota read fails. The live proxy's accounts read fine, so they are usually unreachable; `eval` over `[class*=PoolQuota-module__errorBox]` returns `[]` then.
 - "Usual" needs a day of history. With hours of history it shows the learning hint and mirrors the current burn.
 
 ## Quota-only backend
