@@ -62,7 +62,7 @@ const RAW = {
 const FILES: AuthFileItem[] = [
   { name: 'main.json', type: 'codex', email: 'main@example.com', priority: 0 },
   { name: 'runtime', type: 'gemini', runtimeOnly: true, priority: 0 },
-  { name: 'antigravity-cli', type: 'antigravity', runtimeOnly: true, quotaOnly: true },
+  { name: 'antigravity-cli', type: 'antigravity', quotaOnly: true },
   {
     name: 'cool.json',
     type: 'codex',

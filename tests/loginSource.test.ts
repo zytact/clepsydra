@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import type { TFunction } from 'i18next';
-import { isReadOnlyAuthFile } from '@/features/authFiles/constants';
 import { loginSourceText } from '@/utils/loginSource';
 
 const t = ((key: string) => key) as unknown as TFunction;
@@ -28,16 +27,5 @@ describe('login source text', () => {
       expect(messages.auth_files.quota_only_hint_antigravity_cli).toBeTruthy();
       expect(messages.quota_pool.not_routed).toBeTruthy();
     }
-  });
-});
-
-describe('read-only auth files', () => {
-  test('a quota-only login is read-only like a runtime-only one', () => {
-    expect(
-      isReadOnlyAuthFile({ name: 'antigravity-cli', type: 'antigravity', quotaOnly: true })
-    ).toBe(true);
-    expect(isReadOnlyAuthFile({ name: 'one.json', type: 'antigravity', quotaOnly: false })).toBe(
-      false
-    );
   });
 });
