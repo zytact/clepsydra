@@ -118,6 +118,17 @@ const sameReset = (a: WindowReading, b: WindowReading) =>
   b.resetsAt !== null &&
   Math.abs(a.resetsAt - b.resetsAt) <= RESET_JITTER_MS;
 
+function snapBackEnd(readings: readonly WindowReading[], index: number): number | null {
+  const before = readings[index];
+  const floor = before.usedPercent - RECOVERY_SLACK_PERCENT;
+  for (let next = index + 1; next < readings.length; next += 1) {
+    const reading = readings[next];
+    if (sameReset(before, reading)) return reading.usedPercent >= floor ? next : null;
+    if (reading.usedPercent >= floor) return null;
+  }
+  return null;
+}
+
 export function withoutSnapBacks(samples: readonly AccountSample[]): AccountSample[] {
   const replacements = new Map<string, WindowReading>();
   const slot = (sampleIndex: number, id: string) => `${sampleIndex}\0${id}`;
@@ -126,20 +137,15 @@ export function withoutSnapBacks(samples: readonly AccountSample[]): AccountSamp
     const readings = samples.flatMap((sample, sampleIndex) =>
       sample.windows.flatMap((window) => (window.id === id ? [{ sampleIndex, window }] : []))
     );
-    readings.forEach((before, index) => {
-      const floor = before.window.usedPercent - RECOVERY_SLACK_PERCENT;
-      for (let next = index + 1; next < readings.length; next += 1) {
-        const reading = readings[next];
-        if (sameReset(before.window, reading.window)) {
-          if (reading.window.usedPercent < floor) return;
-          for (const dip of readings.slice(index + 1, next)) {
-            replacements.set(slot(dip.sampleIndex, id), before.window);
-          }
-          return;
-        }
-        if (reading.window.usedPercent >= floor) return;
+    const windows = readings.map((reading) => reading.window);
+    for (let index = 0; index < readings.length; index += 1) {
+      const end = snapBackEnd(windows, index);
+      if (end === null) continue;
+      for (const dip of readings.slice(index + 1, end)) {
+        replacements.set(slot(dip.sampleIndex, id), windows[index]);
       }
-    });
+      index = end - 1;
+    }
   }
   return samples.map((sample, sampleIndex) => ({
     ...sample,

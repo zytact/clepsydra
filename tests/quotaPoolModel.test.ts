@@ -205,13 +205,39 @@ describe('quota pool model', () => {
     expect(samples.map((sample) => sample.windows[0].usedPercent)).toEqual([40, 22, 22, 22.3, 25]);
   });
 
-  test('a small drift down within one reset stays', () => {
-    const samples = [
+  test('a dip that comes back within half a point still counts as a snap-back', () => {
+    const samples = withoutSnapBacks([
       { at: NOW - 10 * 60_000, windows: [fiveHour(22)] },
-      { at: NOW - 5 * 60_000, windows: [fiveHour(21.8)] },
-      { at: NOW, windows: [fiveHour(21.6)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
+      { at: NOW, windows: [fiveHour(21.8)] },
+    ]);
+    expect(samples.map((sample) => sample.windows[0].usedPercent)).toEqual([22, 22, 21.8]);
+  });
+
+  test('a dip inside a dip reads as the outer steady reading', () => {
+    const middle = NOW + DAY_MS;
+    const samples = withoutSnapBacks([
+      { at: NOW - 20 * 60_000, windows: [fiveHour(30)] },
+      { at: NOW - 15 * 60_000, windows: [fiveHour(10, middle)] },
+      { at: NOW - 10 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(10, middle)] },
+      { at: NOW, windows: [fiveHour(30)] },
+    ]);
+    expect(samples.map((sample) => sample.windows[0].usedPercent)).toEqual([30, 30, 30, 30, 30]);
+  });
+
+  test('a dip within half a point, or on the latest reading, stays', () => {
+    const withinSlack = [
+      { at: NOW - 10 * 60_000, windows: [fiveHour(22)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(21.8, NOW + 7 * DAY_MS)] },
+      { at: NOW, windows: [fiveHour(22)] },
     ];
-    expect(withoutSnapBacks(samples)).toEqual(samples);
+    const latest = [
+      { at: NOW - 5 * 60_000, windows: [fiveHour(22)] },
+      { at: NOW, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
+    ];
+    expect(withoutSnapBacks(withinSlack)).toEqual(withinSlack);
+    expect(withoutSnapBacks(latest)).toEqual(latest);
   });
 
   test('a real reset stays, even when usage climbs back in the new cycle', () => {
