@@ -8,7 +8,7 @@ export const PROJECTION_MS = 14 * DAY_MS;
 export const EMPTY_PERCENT = 0.5;
 export const USUAL_BAND = 2.5;
 export const RESET_GAIN_PERCENT = 3;
-const SNAP_BACK_PERCENT = 0.5;
+const RECOVERY_SLACK_PERCENT = 0.5;
 const RESET_JITTER_MS = MINUTE_MS;
 const LEARNED_SPAN_MS = DAY_MS;
 
@@ -118,29 +118,33 @@ const sameReset = (a: WindowReading, b: WindowReading) =>
   b.resetsAt !== null &&
   Math.abs(a.resetsAt - b.resetsAt) <= RESET_JITTER_MS;
 
-const isSnapBack = (before: WindowReading, dip: WindowReading, after: WindowReading) =>
-  dip.usedPercent < before.usedPercent &&
-  after.usedPercent >= before.usedPercent - SNAP_BACK_PERCENT &&
-  sameReset(before, after);
-
 export function withoutSnapBacks(samples: readonly AccountSample[]): AccountSample[] {
-  const steady = new Map<string, WindowReading>();
+  const replacements = new Map<string, WindowReading>();
   const slot = (sampleIndex: number, id: string) => `${sampleIndex}\0${id}`;
   const ids = new Set(samples.flatMap((sample) => sample.windows.map((window) => window.id)));
   for (const id of ids) {
     const readings = samples.flatMap((sample, sampleIndex) =>
       sample.windows.flatMap((window) => (window.id === id ? [{ sampleIndex, window }] : []))
     );
-    for (let index = 1; index < readings.length - 1; index += 1) {
-      const [before, dip, after] = readings.slice(index - 1, index + 2);
-      if (isSnapBack(before.window, dip.window, after.window)) {
-        steady.set(slot(dip.sampleIndex, id), before.window);
+    let before = readings[0];
+    let dips: typeof readings = [];
+    for (const reading of readings.slice(1)) {
+      if (reading.window.usedPercent < before.window.usedPercent - RECOVERY_SLACK_PERCENT) {
+        dips.push(reading);
+        continue;
       }
+      if (sameReset(before.window, reading.window)) {
+        for (const dip of dips) replacements.set(slot(dip.sampleIndex, id), before.window);
+      }
+      before = reading;
+      dips = [];
     }
   }
   return samples.map((sample, sampleIndex) => ({
     ...sample,
-    windows: sample.windows.map((window) => steady.get(slot(sampleIndex, window.id)) ?? window),
+    windows: sample.windows.map(
+      (window) => replacements.get(slot(sampleIndex, window.id)) ?? window
+    ),
   }));
 }
 

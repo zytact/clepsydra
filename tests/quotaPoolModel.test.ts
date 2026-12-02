@@ -183,6 +183,25 @@ describe('quota pool model', () => {
     expect(burnRate(account('A', samples), 'five-hour', NOW, 1)).toBeCloseTo(0.3);
   });
 
+  test('back-to-back dips that return to the same reset read as the reading before them', () => {
+    const samples = withoutSnapBacks([
+      { at: NOW - 15 * 60_000, windows: [fiveHour(22)] },
+      { at: NOW - 10 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
+      { at: NOW - 9 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(22.3)] },
+    ]);
+    expect(samples.map((sample) => sample.windows[0].usedPercent)).toEqual([22, 22, 22, 22.3]);
+  });
+
+  test('a small drift down within one reset stays', () => {
+    const samples = [
+      { at: NOW - 10 * 60_000, windows: [fiveHour(22)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(21.8)] },
+      { at: NOW, windows: [fiveHour(21.6)] },
+    ];
+    expect(withoutSnapBacks(samples)).toEqual(samples);
+  });
+
   test('a real reset stays, even when usage climbs back in the new cycle', () => {
     const newReset = NOW + 5 * HOUR_MS;
     const samples = [
