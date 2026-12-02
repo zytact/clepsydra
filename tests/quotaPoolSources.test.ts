@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { TFunction } from 'i18next';
 import { parseQuotaHistory } from '@/services/api/quotaHistory';
-import { windowDefs } from '@/features/quota/pool/model';
+import { burnRate, usualProfile, windowDefs } from '@/features/quota/pool/model';
 import { poolAccount, readingsFor, routingOf } from '@/features/quota/pool/sources';
 import type { QuotaCardState } from '@/features/quota/providers';
 import type { AuthFileItem } from '@/types';
@@ -216,6 +216,44 @@ describe('quota pool sources', () => {
       '3p-5h',
       '3p-weekly',
     ]);
+  });
+
+  test('a snap-back to 0% in recorded history adds no burn or usual usage', () => {
+    const file = { name: 'antigravity-cli', authIndex: 'idx-ag' } as AuthFileItem;
+    const start = Date.parse('2026-11-28T00:00:00Z');
+    const polls: [minutes: number, usedPercent: number][] = [
+      [0, 6],
+      [22 * 60, 6],
+      [22 * 60 + 5, 0],
+      [22 * 60 + 10, 6],
+      [24 * 60, 7],
+    ];
+    const recorded = parseQuotaHistory({
+      readings: polls.map(([minutes, usedPercent]) => ({
+        at: new Date(start + minutes * 60_000).toISOString(),
+        provider: 'antigravity',
+        auth_id: 'antigravity-cli',
+        auth_index: 'idx-ag',
+        windows: [
+          {
+            id: 'gemini-weekly',
+            used_percent: usedPercent,
+            resets_at: usedPercent === 0 ? '2026-12-05T12:00:00Z' : '2026-12-03T07:23:04Z',
+            window_seconds: 604800,
+            scope: 'model',
+          },
+        ],
+      })),
+    });
+    const account = poolAccount(
+      'antigravity',
+      { file, label: 'AG', quota: undefined, loadedAt: null, readings: recorded.readings },
+      t
+    );
+    const now = start + 24 * 3600_000;
+    expect(burnRate(account, 'gemini-weekly', now, 6)).toBeCloseTo(1 / 6);
+    const usual = usualProfile([account], 'gemini-weekly', now);
+    expect(usual?.reduce((sum, value) => sum + value, 0)).toBeCloseTo(1);
   });
 
   test('a quota-only login is not routed before it has any readings', () => {

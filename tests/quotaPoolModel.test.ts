@@ -11,6 +11,7 @@ import {
   usualProfile,
   windowDefs,
   windowStats,
+  withoutSnapBacks,
   type PoolAccount,
   type WindowReading,
 } from '@/features/quota/pool/model';
@@ -163,6 +164,31 @@ describe('quota pool model', () => {
       { at: NOW, windows: [fiveHour(30)] },
     ]);
     expect(burnRate(a, 'five-hour', NOW, 3)).toBe(20);
+  });
+
+  test('a one-poll dip that snaps back to the same reset is dropped', () => {
+    const samples = withoutSnapBacks([
+      { at: NOW - 15 * 60_000, windows: [fiveHour(22), sevenDay(40)] },
+      { at: NOW - 10 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(22.3), sevenDay(0, NOW + 7 * DAY_MS)] },
+      { at: NOW, windows: [fiveHour(22.3), sevenDay(40)] },
+    ]);
+    expect(samples.map((sample) => sample.windows.map((window) => window.usedPercent))).toEqual([
+      [22, 40],
+      [22.3],
+      [22.3, 40],
+    ]);
+    expect(burnRate(account('A', samples), 'five-hour', NOW, 1)).toBeCloseTo(0.3);
+  });
+
+  test('a real reset stays, even when usage climbs back in the new cycle', () => {
+    const newReset = NOW + 5 * HOUR_MS;
+    const samples = [
+      { at: NOW - 15 * 60_000, windows: [fiveHour(40), sevenDay(5)] },
+      { at: NOW - 10 * 60_000, windows: [fiveHour(0, newReset), sevenDay(0, NOW + 7 * DAY_MS)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(1, newReset), sevenDay(6, NOW + 7 * DAY_MS)] },
+    ];
+    expect(withoutSnapBacks(samples)).toEqual(samples);
   });
 
   test('projection drains the open accounts equally and finds the empty times', () => {
