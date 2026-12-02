@@ -85,7 +85,7 @@ export function PoolQuotaPage() {
   const [showEmails, setShowEmails] = useState(false);
   const [ui, setUi] = useState<PoolUi>({
     mode: 'remaining',
-    burn: 6,
+    burn: 3,
     future: 'same',
     stacked: false,
     offset: 0,

@@ -21,6 +21,7 @@ import {
   DAY_MS,
   HOUR_MS,
   latestSample,
+  withoutSnapBacks,
   type AccountSample,
   type PoolAccount,
   type Routing,
@@ -205,7 +206,7 @@ export function poolAccount(
     label: source.label,
     priority: source.file.priority ?? 0,
     routing: routingOf(source.file),
-    samples,
+    samples: withoutSnapBacks(samples),
   };
 }
 

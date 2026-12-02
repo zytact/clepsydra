@@ -8,6 +8,8 @@ export const PROJECTION_MS = 14 * DAY_MS;
 export const EMPTY_PERCENT = 0.5;
 export const USUAL_BAND = 2.5;
 export const RESET_GAIN_PERCENT = 3;
+const RECOVERY_SLACK_PERCENT = 0.5;
+const RESET_JITTER_MS = MINUTE_MS;
 const LEARNED_SPAN_MS = DAY_MS;
 
 export type WindowScope = 'all' | 'model' | { group: string; order: number };
@@ -110,6 +112,48 @@ const compareGroup = (a: WindowScope, b: WindowScope) => {
 
 export const latestSample = (account: PoolAccount): AccountSample | undefined =>
   account.samples[account.samples.length - 1];
+
+const sameReset = (a: WindowReading, b: WindowReading) =>
+  a.resetsAt !== null &&
+  b.resetsAt !== null &&
+  Math.abs(a.resetsAt - b.resetsAt) <= RESET_JITTER_MS;
+
+function snapBackEnd(readings: readonly WindowReading[], index: number): number | null {
+  const before = readings[index];
+  const floor = before.usedPercent - RECOVERY_SLACK_PERCENT;
+  for (let next = index + 1; next < readings.length; next += 1) {
+    const reading = readings[next];
+    if (sameReset(before, reading)) return reading.usedPercent >= floor ? next : null;
+    if (reading.usedPercent >= floor) return null;
+  }
+  return null;
+}
+
+export function withoutSnapBacks(samples: readonly AccountSample[]): AccountSample[] {
+  const replacements = new Map<string, WindowReading>();
+  const slot = (sampleIndex: number, id: string) => `${sampleIndex}\0${id}`;
+  const ids = new Set(samples.flatMap((sample) => sample.windows.map((window) => window.id)));
+  for (const id of ids) {
+    const readings = samples.flatMap((sample, sampleIndex) =>
+      sample.windows.flatMap((window) => (window.id === id ? [{ sampleIndex, window }] : []))
+    );
+    const windows = readings.map((reading) => reading.window);
+    for (let index = 0; index < readings.length; index += 1) {
+      const end = snapBackEnd(windows, index);
+      if (end === null) continue;
+      for (const dip of readings.slice(index + 1, end)) {
+        replacements.set(slot(dip.sampleIndex, id), windows[index]);
+      }
+      index = end - 1;
+    }
+  }
+  return samples.map((sample, sampleIndex) => ({
+    ...sample,
+    windows: sample.windows.map(
+      (window) => replacements.get(slot(sampleIndex, window.id)) ?? window
+    ),
+  }));
+}
 
 export function windowDefs(accounts: readonly PoolAccount[]): WindowDef[] {
   const defs = new Map<string, WindowDef>();

@@ -11,6 +11,7 @@ import {
   usualProfile,
   windowDefs,
   windowStats,
+  withoutSnapBacks,
   type PoolAccount,
   type WindowReading,
 } from '@/features/quota/pool/model';
@@ -163,6 +164,99 @@ describe('quota pool model', () => {
       { at: NOW, windows: [fiveHour(30)] },
     ]);
     expect(burnRate(a, 'five-hour', NOW, 3)).toBe(20);
+  });
+
+  test('a one-poll dip that snaps back to the same reset reads as the reading before it', () => {
+    const samples = withoutSnapBacks([
+      { at: NOW - 15 * 60_000, windows: [fiveHour(22), sevenDay(40)] },
+      { at: NOW - 10 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS), sevenDay(40)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(22.3), sevenDay(0, NOW + 7 * DAY_MS)] },
+      { at: NOW, windows: [fiveHour(22.3), sevenDay(40)] },
+    ]);
+    expect(samples.map((sample) => sample.windows.map((window) => window.usedPercent))).toEqual([
+      [22, 40],
+      [22, 40],
+      [22.3, 40],
+      [22.3, 40],
+    ]);
+    expect(samples[1].windows[0].resetsAt).toBe(NOW + 2 * HOUR_MS);
+    expect(burnRate(account('A', samples), 'five-hour', NOW, 1)).toBeCloseTo(0.3);
+  });
+
+  test('back-to-back dips that return to the same reset read as the reading before them', () => {
+    const samples = withoutSnapBacks([
+      { at: NOW - 15 * 60_000, windows: [fiveHour(22)] },
+      { at: NOW - 10 * 60_000, windows: [fiveHour(0, NOW - 10 * 60_000 + 7 * DAY_MS)] },
+      { at: NOW - 9.5 * 60_000, windows: [fiveHour(0, NOW - 9.5 * 60_000 + 7 * DAY_MS)] },
+      { at: NOW, windows: [fiveHour(22.3)] },
+    ]);
+    expect(samples.map((sample) => sample.windows[0].usedPercent)).toEqual([22, 22, 22, 22.3]);
+  });
+
+  test('a snap-back right after a real reset from a higher peak is still caught', () => {
+    const newReset = NOW + 5 * HOUR_MS;
+    const samples = withoutSnapBacks([
+      { at: NOW - 20 * 60_000, windows: [fiveHour(40)] },
+      { at: NOW - 15 * 60_000, windows: [fiveHour(22, newReset)] },
+      { at: NOW - 10 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(22.3, newReset)] },
+      { at: NOW, windows: [fiveHour(25, newReset)] },
+    ]);
+    expect(samples.map((sample) => sample.windows[0].usedPercent)).toEqual([40, 22, 22, 22.3, 25]);
+  });
+
+  test('a dip that comes back within half a point still counts as a snap-back', () => {
+    const samples = withoutSnapBacks([
+      { at: NOW - 10 * 60_000, windows: [fiveHour(22)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
+      { at: NOW, windows: [fiveHour(21.8)] },
+    ]);
+    expect(samples.map((sample) => sample.windows[0].usedPercent)).toEqual([22, 22, 21.8]);
+  });
+
+  test('a dip inside a dip reads as the outer steady reading', () => {
+    const middle = NOW + DAY_MS;
+    const samples = withoutSnapBacks([
+      { at: NOW - 20 * 60_000, windows: [fiveHour(30)] },
+      { at: NOW - 15 * 60_000, windows: [fiveHour(10, middle)] },
+      { at: NOW - 10 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(10, middle)] },
+      { at: NOW, windows: [fiveHour(30)] },
+    ]);
+    expect(samples.map((sample) => sample.windows[0].usedPercent)).toEqual([30, 30, 30, 30, 30]);
+  });
+
+  test('a dip within half a point, or on the latest reading, stays', () => {
+    const withinSlack = [
+      { at: NOW - 10 * 60_000, windows: [fiveHour(22)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(21.8, NOW + 7 * DAY_MS)] },
+      { at: NOW, windows: [fiveHour(22)] },
+    ];
+    const latest = [
+      { at: NOW - 5 * 60_000, windows: [fiveHour(22)] },
+      { at: NOW, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
+    ];
+    expect(withoutSnapBacks(withinSlack)).toEqual(withinSlack);
+    expect(withoutSnapBacks(latest)).toEqual(latest);
+  });
+
+  test('a real reset stays, even when usage climbs back in the new cycle', () => {
+    const newReset = NOW + 5 * HOUR_MS;
+    const samples = [
+      { at: NOW - 15 * 60_000, windows: [fiveHour(40), sevenDay(5)] },
+      { at: NOW - 10 * 60_000, windows: [fiveHour(0, newReset), sevenDay(0, NOW + 7 * DAY_MS)] },
+      { at: NOW - 5 * 60_000, windows: [fiveHour(1, newReset), sevenDay(6, NOW + 7 * DAY_MS)] },
+    ];
+    expect(withoutSnapBacks(samples)).toEqual(samples);
+  });
+
+  test('a dip stays when a reset time is unknown', () => {
+    const samples = [
+      { at: NOW - 6 * HOUR_MS, windows: [fiveHour(5, null)] },
+      { at: NOW - 5 * HOUR_MS, windows: [fiveHour(0, null)] },
+      { at: NOW, windows: [fiveHour(20, null)] },
+    ];
+    expect(withoutSnapBacks(samples)).toEqual(samples);
   });
 
   test('projection drains the open accounts equally and finds the empty times', () => {
