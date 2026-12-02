@@ -130,7 +130,17 @@ export function withoutSnapBacks(samples: readonly AccountSample[]): AccountSamp
     let dips: typeof readings = [];
     for (const reading of readings.slice(1)) {
       if (reading.window.usedPercent < before.window.usedPercent - RECOVERY_SLACK_PERCENT) {
-        dips.push(reading);
+        const previous = dips[dips.length - 1];
+        const newCycle =
+          previous !== undefined &&
+          sameReset(previous.window, reading.window) &&
+          !sameReset(before.window, reading.window);
+        if (newCycle) {
+          before = reading;
+          dips = [];
+        } else {
+          dips.push(reading);
+        }
         continue;
       }
       if (sameReset(before.window, reading.window)) {
