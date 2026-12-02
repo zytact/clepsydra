@@ -114,8 +114,8 @@ export const latestSample = (account: PoolAccount): AccountSample | undefined =>
   account.samples[account.samples.length - 1];
 
 const sameReset = (a: WindowReading, b: WindowReading) =>
-  a.resetsAt === null ||
-  b.resetsAt === null ||
+  a.resetsAt !== null &&
+  b.resetsAt !== null &&
   Math.abs(a.resetsAt - b.resetsAt) <= RESET_JITTER_MS;
 
 const isSnapBack = (before: WindowReading, dip: WindowReading, after: WindowReading) =>
@@ -124,21 +124,24 @@ const isSnapBack = (before: WindowReading, dip: WindowReading, after: WindowRead
   sameReset(before, after);
 
 export function withoutSnapBacks(samples: readonly AccountSample[]): AccountSample[] {
-  const snapBacks = new Set<WindowReading>();
+  const steady = new Map<string, WindowReading>();
+  const slot = (sampleIndex: number, id: string) => `${sampleIndex}\0${id}`;
   const ids = new Set(samples.flatMap((sample) => sample.windows.map((window) => window.id)));
   for (const id of ids) {
-    const readings = samples.flatMap((sample) =>
-      sample.windows.filter((window) => window.id === id)
+    const readings = samples.flatMap((sample, sampleIndex) =>
+      sample.windows.flatMap((window) => (window.id === id ? [{ sampleIndex, window }] : []))
     );
     for (let index = 1; index < readings.length - 1; index += 1) {
       const [before, dip, after] = readings.slice(index - 1, index + 2);
-      if (isSnapBack(before, dip, after)) snapBacks.add(dip);
+      if (isSnapBack(before.window, dip.window, after.window)) {
+        steady.set(slot(dip.sampleIndex, id), before.window);
+      }
     }
   }
-  return samples.flatMap((sample) => {
-    const windows = sample.windows.filter((window) => !snapBacks.has(window));
-    return windows.length > 0 ? [{ ...sample, windows }] : [];
-  });
+  return samples.map((sample, sampleIndex) => ({
+    ...sample,
+    windows: sample.windows.map((window) => steady.get(slot(sampleIndex, window.id)) ?? window),
+  }));
 }
 
 export function windowDefs(accounts: readonly PoolAccount[]): WindowDef[] {

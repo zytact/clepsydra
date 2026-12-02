@@ -166,18 +166,20 @@ describe('quota pool model', () => {
     expect(burnRate(a, 'five-hour', NOW, 3)).toBe(20);
   });
 
-  test('a one-poll dip that snaps back to the same reset is dropped', () => {
+  test('a one-poll dip that snaps back to the same reset reads as the reading before it', () => {
     const samples = withoutSnapBacks([
       { at: NOW - 15 * 60_000, windows: [fiveHour(22), sevenDay(40)] },
-      { at: NOW - 10 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
+      { at: NOW - 10 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS), sevenDay(40)] },
       { at: NOW - 5 * 60_000, windows: [fiveHour(22.3), sevenDay(0, NOW + 7 * DAY_MS)] },
       { at: NOW, windows: [fiveHour(22.3), sevenDay(40)] },
     ]);
     expect(samples.map((sample) => sample.windows.map((window) => window.usedPercent))).toEqual([
       [22, 40],
-      [22.3],
+      [22, 40],
+      [22.3, 40],
       [22.3, 40],
     ]);
+    expect(samples[1].windows[0].resetsAt).toBe(NOW + 2 * HOUR_MS);
     expect(burnRate(account('A', samples), 'five-hour', NOW, 1)).toBeCloseTo(0.3);
   });
 
@@ -187,6 +189,15 @@ describe('quota pool model', () => {
       { at: NOW - 15 * 60_000, windows: [fiveHour(40), sevenDay(5)] },
       { at: NOW - 10 * 60_000, windows: [fiveHour(0, newReset), sevenDay(0, NOW + 7 * DAY_MS)] },
       { at: NOW - 5 * 60_000, windows: [fiveHour(1, newReset), sevenDay(6, NOW + 7 * DAY_MS)] },
+    ];
+    expect(withoutSnapBacks(samples)).toEqual(samples);
+  });
+
+  test('a dip stays when a reset time is unknown', () => {
+    const samples = [
+      { at: NOW - 6 * HOUR_MS, windows: [fiveHour(5, null)] },
+      { at: NOW - 5 * HOUR_MS, windows: [fiveHour(0, null)] },
+      { at: NOW, windows: [fiveHour(20, null)] },
     ];
     expect(withoutSnapBacks(samples)).toEqual(samples);
   });
