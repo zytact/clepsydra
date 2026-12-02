@@ -187,22 +187,22 @@ describe('quota pool model', () => {
     const samples = withoutSnapBacks([
       { at: NOW - 15 * 60_000, windows: [fiveHour(22)] },
       { at: NOW - 10 * 60_000, windows: [fiveHour(0, NOW - 10 * 60_000 + 7 * DAY_MS)] },
-      { at: NOW - 5 * 60_000, windows: [fiveHour(0, NOW - 5 * 60_000 + 7 * DAY_MS)] },
+      { at: NOW - 9.5 * 60_000, windows: [fiveHour(0, NOW - 9.5 * 60_000 + 7 * DAY_MS)] },
       { at: NOW, windows: [fiveHour(22.3)] },
     ]);
     expect(samples.map((sample) => sample.windows[0].usedPercent)).toEqual([22, 22, 22, 22.3]);
   });
 
-  test('a snap-back after a real reset from a higher peak is still caught', () => {
+  test('a snap-back right after a real reset from a higher peak is still caught', () => {
     const newReset = NOW + 5 * HOUR_MS;
     const samples = withoutSnapBacks([
-      { at: NOW - 25 * 60_000, windows: [fiveHour(40)] },
-      { at: NOW - 20 * 60_000, windows: [fiveHour(0, newReset)] },
+      { at: NOW - 20 * 60_000, windows: [fiveHour(40)] },
       { at: NOW - 15 * 60_000, windows: [fiveHour(22, newReset)] },
       { at: NOW - 10 * 60_000, windows: [fiveHour(0, NOW + 7 * DAY_MS)] },
       { at: NOW - 5 * 60_000, windows: [fiveHour(22.3, newReset)] },
+      { at: NOW, windows: [fiveHour(25, newReset)] },
     ]);
-    expect(samples.map((sample) => sample.windows[0].usedPercent)).toEqual([40, 0, 22, 22, 22.3]);
+    expect(samples.map((sample) => sample.windows[0].usedPercent)).toEqual([40, 22, 22, 22.3, 25]);
   });
 
   test('a small drift down within one reset stays', () => {

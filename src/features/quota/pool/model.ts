@@ -126,29 +126,20 @@ export function withoutSnapBacks(samples: readonly AccountSample[]): AccountSamp
     const readings = samples.flatMap((sample, sampleIndex) =>
       sample.windows.flatMap((window) => (window.id === id ? [{ sampleIndex, window }] : []))
     );
-    let before = readings[0];
-    let dips: typeof readings = [];
-    for (const reading of readings.slice(1)) {
-      if (reading.window.usedPercent < before.window.usedPercent - RECOVERY_SLACK_PERCENT) {
-        const previous = dips[dips.length - 1];
-        const newCycle =
-          previous !== undefined &&
-          sameReset(previous.window, reading.window) &&
-          !sameReset(before.window, reading.window);
-        if (newCycle) {
-          before = reading;
-          dips = [];
-        } else {
-          dips.push(reading);
+    readings.forEach((before, index) => {
+      const floor = before.window.usedPercent - RECOVERY_SLACK_PERCENT;
+      for (let next = index + 1; next < readings.length; next += 1) {
+        const reading = readings[next];
+        if (sameReset(before.window, reading.window)) {
+          if (reading.window.usedPercent < floor) return;
+          for (const dip of readings.slice(index + 1, next)) {
+            replacements.set(slot(dip.sampleIndex, id), before.window);
+          }
+          return;
         }
-        continue;
+        if (reading.window.usedPercent >= floor) return;
       }
-      if (sameReset(before.window, reading.window)) {
-        for (const dip of dips) replacements.set(slot(dip.sampleIndex, id), before.window);
-      }
-      before = reading;
-      dips = [];
-    }
+    });
   }
   return samples.map((sample, sampleIndex) => ({
     ...sample,
