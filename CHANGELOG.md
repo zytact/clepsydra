@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.29.2-clepsydra.2](https://github.com/zytact/clepsydra/compare/v1.29.2-clepsydra.1...v1.29.2-clepsydra.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **quota:** stop one-poll 0% glitches from faking burn spikes and default burn to 3h ([#31](https://github.com/zytact/clepsydra/issues/31)) ([3b2c24b](https://github.com/zytact/clepsydra/commit/3b2c24b483dec4fb48a66c726b740ac27b0ca343))
+
 ## [1.29.2-clepsydra.1](https://github.com/zytact/clepsydra/compare/v1.28.3-clepsydra.2...v1.29.2-clepsydra.1) (2026-11-29)
 
 
