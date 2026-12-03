@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.29.2-clepsydra.3](https://github.com/zytact/clepsydra/compare/v1.29.2-clepsydra.2...v1.29.2-clepsydra.3) (2026-12-03)
+
+
+### Features
+
+* **quota:** read the Antigravity CLI login's quota from agy usage ([#33](https://github.com/zytact/clepsydra/issues/33)) ([d431e29](https://github.com/zytact/clepsydra/commit/d431e29dc57b7e2c61e04392badd96280285cd31))
+
 ## [1.29.2-clepsydra.2](https://github.com/zytact/clepsydra/compare/v1.29.2-clepsydra.1...v1.29.2-clepsydra.2) (2026-12-02)
 
 
