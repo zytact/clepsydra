@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import type { TFunction } from 'i18next';
+import { ANTIGRAVITY_CONFIG } from '@/features/quota/providers/antigravity/data';
 import { antigravityCliUsageApi } from '@/services/api/antigravityCliUsage';
 import { apiClient } from '@/services/api/client';
 
@@ -33,5 +35,18 @@ describe('antigravityCliUsageApi', () => {
       respondWith(body);
       expect(await antigravityCliUsageApi.get()).toEqual({});
     }
+  });
+
+  test('skips malformed groups and buckets instead of crashing', async () => {
+    const bucket = { bucketId: 'gemini-5h', window: '5h', remainingFraction: 0.5 };
+    respondWith({ groups: [null, { displayName: 'Gemini Models', buckets: [null, bucket] }] });
+    const t = ((key: string) => key) as unknown as TFunction;
+    const result = await ANTIGRAVITY_CONFIG.fetchQuota(
+      { name: 'antigravity-cli', auth_index: 'cli', loginSource: 'antigravity-cli' },
+      t
+    );
+    expect(result.groups.map((group) => group.buckets.map(({ id }) => id))).toEqual([
+      ['gemini-5h'],
+    ]);
   });
 });
