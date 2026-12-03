@@ -34,7 +34,9 @@ import {
   AntigravityValidationError,
   getAntigravityValidationError,
 } from '@/services/api/antigravityValidation';
+import { antigravityCliUsageApi } from '@/services/api/antigravityCliUsage';
 import { normalizeAuthIndex } from '@/utils/authIndex';
+import { ANTIGRAVITY_CLI_LOGIN_SOURCE } from '@/utils/loginSource';
 import type { QuotaProviderData } from '../types';
 
 export type AntigravityQuotaData = {
@@ -66,7 +68,6 @@ const resolveAntigravityProjectId = async (file: AuthFileItem): Promise<string> 
       )
     : null;
   if (attributesProjectId) return attributesProjectId;
-  if (file.quotaOnly) return '';
 
   try {
     const text = await authFilesApi.downloadText(file.name);
@@ -133,10 +134,10 @@ const fetchAntigravityQuota = async (
   }
 
   const projectId = await resolveAntigravityProjectId(file);
-  if (!projectId && !file.quotaOnly) {
+  if (!projectId) {
     throw new Error(t('antigravity_quota.missing_project_id'));
   }
-  const requestBody = JSON.stringify(projectId ? { project: projectId } : {});
+  const requestBody = JSON.stringify({ project: projectId });
   const subscriptionPromise = antigravitySubscriptionApi
     .get(authIndex)
     .then(toAntigravityQuotaSubscription)
@@ -234,11 +235,22 @@ const fetchAntigravityQuota = async (
   throw createStatusError(lastError || t('common.unknown_error'), priorityStatus ?? lastStatus);
 };
 
+const fetchAntigravityCliQuota = async (t: TFunction): Promise<AntigravityQuotaData> => {
+  const groups = buildAntigravityQuotaGroups(await antigravityCliUsageApi.get());
+  if (groups.length === 0) {
+    throw new Error(t('antigravity_quota.empty_models'));
+  }
+  return { groups, subscription: null, serverTimeOffsetMs: null };
+};
+
 export const ANTIGRAVITY_CONFIG: QuotaProviderData<AntigravityQuotaState, AntigravityQuotaData> = {
   type: 'antigravity',
   i18nPrefix: 'antigravity_quota',
   filterFn: (file) => isAntigravityFile(file) && !isDisabledAuthFile(file),
-  fetchQuota: fetchAntigravityQuota,
+  fetchQuota: (file, t) =>
+    file.loginSource === ANTIGRAVITY_CLI_LOGIN_SOURCE
+      ? fetchAntigravityCliQuota(t)
+      : fetchAntigravityQuota(file, t),
   storeSelector: (state) => state.antigravityQuota,
   storeSetter: 'setAntigravityQuota',
   buildLoadingState: () => ({
