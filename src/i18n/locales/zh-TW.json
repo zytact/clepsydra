@@ -432,7 +432,7 @@
     "quota_refresh_success": "已重新整理「{{name}}」的配額",
     "quota_refresh_failed": "重新整理「{{name}}」的配額失敗：{{message}}",
     "login_source_antigravity_cli": "來自 Antigravity CLI",
-    "quota_only_hint_antigravity_cli": "由 Antigravity CLI 管理，僅用於讀取額度。"
+    "quota_only_hint_antigravity_cli": "由 Antigravity CLI 管理。額度來自 agy usage，它不提供帳號電子郵件和方案。"
   },
   "antigravity_subscription": {
     "plan_unknown": "未知",

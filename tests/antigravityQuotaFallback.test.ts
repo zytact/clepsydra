@@ -1,18 +1,14 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import type { TFunction } from 'i18next';
 import { ANTIGRAVITY_CONFIG } from '@/features/quota/providers/antigravity/data';
-import {
-  antigravitySubscriptionApi,
-  apiCallApi,
-  authFilesApi,
-  type ApiCallResult,
-} from '@/services/api';
+import { antigravitySubscriptionApi, apiCallApi, type ApiCallResult } from '@/services/api';
+import { antigravityCliUsageApi } from '@/services/api/antigravityCliUsage';
 import { getAntigravityValidationError } from '@/services/api/antigravityValidation';
 import { ANTIGRAVITY_QUOTA_URLS, getStatusFromError } from '@/utils/quota';
 
 const originalRequest = apiCallApi.request;
 const originalSubscription = antigravitySubscriptionApi.get;
-const originalDownloadText = authFilesApi.downloadText;
+const originalCliUsage = antigravityCliUsageApi.get;
 const t = ((key: string) => key) as unknown as TFunction;
 const file = {
   name: 'test.json',
@@ -52,8 +48,8 @@ function mockResponses(responses: Array<ApiCallResult | Error>) {
 
 afterEach(() => {
   apiCallApi.request = originalRequest;
+  antigravityCliUsageApi.get = originalCliUsage;
   antigravitySubscriptionApi.get = originalSubscription;
-  authFilesApi.downloadText = originalDownloadText;
 });
 
 describe('Antigravity partial quota fallback', () => {
@@ -211,22 +207,24 @@ describe('Antigravity partial quota fallback', () => {
     await expect(ANTIGRAVITY_CONFIG.fetchQuota(file, t)).rejects.toThrow('offline');
   });
 
-  test('reads a quota-only login without downloading it or requiring a project', async () => {
-    const bodies: unknown[] = [];
-    authFilesApi.downloadText = async () => {
-      throw new Error('quota-only logins cannot be downloaded');
+  test('reads the Antigravity CLI login from agy usage, never through api-call', async () => {
+    let apiCalls = 0;
+    apiCallApi.request = async () => {
+      apiCalls += 1;
+      throw new Error('the CLI login must not reach api-call');
     };
-    mockResponses([response([gemini])]);
-    const recordBodies = apiCallApi.request;
-    apiCallApi.request = async (request) => {
-      bodies.push(request.data);
-      return recordBodies(request);
-    };
+    antigravityCliUsageApi.get = async () => ({ groups: [gemini] });
     const result = await ANTIGRAVITY_CONFIG.fetchQuota(
-      { name: 'antigravity-cli', auth_index: 'cli-account', quotaOnly: true },
+      {
+        name: 'antigravity-cli',
+        auth_index: 'cli-account',
+        quotaOnly: true,
+        loginSource: 'antigravity-cli',
+      },
       t
     );
-    expect(bodies).toEqual(['{}']);
+    expect(apiCalls).toBe(0);
     expect(result.groups[0].label).toBe('Gemini Models');
+    expect(result.subscription).toBeNull();
   });
 });

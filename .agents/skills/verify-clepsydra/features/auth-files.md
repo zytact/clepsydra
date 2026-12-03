@@ -7,7 +7,7 @@ The proxy's OAuth credentials: list, status, enable or disable, weight, refresh,
 - Credential cards with provider, status and identity.
 - Weight and priority editing.
 - Manual refresh, disable, delete, upload.
-- Quota-only entries (Antigravity CLI login): a "From Antigravity CLI" tag whose `title` is the hint "Managed by Antigravity CLI. Used only to read quota.", the quota section, and no toggle, download, delete, prefix edit, cooldown reset or bulk selection. The backend answers 409 to those actions anyway.
+- Quota-only entries (Antigravity CLI login): titled `antigravity-cli` with no email, a "From Antigravity CLI" tag whose `title` is the hint "Managed by Antigravity CLI. Quota comes from agy usage, which doesn't report the account email or plan.", the same hint as the card footer, the quota section, and no toggle, download, delete, prefix edit, cooldown reset or bulk selection. The backend answers 409 to those actions anyway. "Check quota" reads `GET /v8/management/antigravity-cli/usage`, never `api-call`, and shows the Gemini and Claude/GPT groups without a plan chip.
 
 ## How to get to it (user POV)
 

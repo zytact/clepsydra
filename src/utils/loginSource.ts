@@ -1,8 +1,10 @@
 import type { TFunction } from 'i18next';
 import type { AuthFileItem } from '@/types';
 
+export const ANTIGRAVITY_CLI_LOGIN_SOURCE = 'antigravity-cli';
+
 const LOGIN_SOURCE_KEYS: Readonly<Record<string, { label: string; hint: string }>> = {
-  'antigravity-cli': {
+  [ANTIGRAVITY_CLI_LOGIN_SOURCE]: {
     label: 'auth_files.login_source_antigravity_cli',
     hint: 'auth_files.quota_only_hint_antigravity_cli',
   },
