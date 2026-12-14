@@ -109,6 +109,8 @@
   --primary-color: #f5f5f5;
   --primary-hover: #e0e0e0;
   --primary-active: #f5f5f5;
+  --primary-solid: var(--primary-color);
+  --primary-solid-hover: var(--primary-hover);
   --primary-contrast: #000000;
 
   --success-color: #22b14c;
@@ -196,10 +198,6 @@ textarea {
 .modal {
   border: 0;
   border-radius: 18px;
-}
-
-.app-shell .top-gradient-blur {
-  display: none;
 }
 
 .main-header .header-actions,

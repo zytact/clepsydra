@@ -1,10 +1,10 @@
 import type { AuthFileItem } from '@/types';
-import { isRuntimeOnlyAuthFile, normalizeProviderKey } from '@/features/authFiles/constants';
+import { isReadOnlyAuthFile, normalizeProviderKey } from '@/features/authFiles/constants';
 
 export function supportsSiwcBinding(file: AuthFileItem): boolean {
   return (
     file.siwcBindSupported === true &&
-    !isRuntimeOnlyAuthFile(file) &&
+    !isReadOnlyAuthFile(file) &&
     normalizeProviderKey(String(file.type ?? file.provider ?? '')) === 'codex'
   );
 }

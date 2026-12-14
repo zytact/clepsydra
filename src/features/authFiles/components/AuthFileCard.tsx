@@ -117,7 +117,7 @@ export function AuthFileCard(props: AuthFileCardProps) {
   const hasStatusWarning = hasAuthFileStatusWarning(file);
   // Only the backend's sign-in verdict earns a prompt. Its technical reason (the status
   // message) moves into the prompt's tip instead of a second warning above it.
-  const needsSignIn = needsRecoverySignIn(file.recovery);
+  const needsSignIn = !readOnly && needsRecoverySignIn(file.recovery);
   const signInLabel = needsSignIn ? recoverySignInLabel(t, file.recovery) : '';
   const showStatusWarning = Boolean(rawStatusMessage && hasStatusWarning && !needsSignIn);
 

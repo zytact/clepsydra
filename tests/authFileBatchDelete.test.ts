@@ -12,6 +12,7 @@ const files = [
   { name: 'a.json', type: 'devin', email: 'team@example.test' },
   { name: 'b.json', type: 'devin', email: 'team@example.test' },
   { name: 'runtime', type: 'devin', email: 'team@example.test', runtimeOnly: true },
+  { name: 'cli-quota', type: 'devin', email: 'team@example.test', quotaOnly: true },
   { name: 'other.json', type: 'devin' },
 ];
 
@@ -89,10 +90,11 @@ describe('auth file toolbar batch delete', () => {
     }
   );
 
-  test('runtime-only and empty results have no confirmation or request', () => {
+  test('read-only and empty results have no confirmation or request', () => {
     const del = spyOn(apiClient, 'delete');
     try {
       expect(prepare('runtime').confirm).toBeUndefined();
+      expect(prepare('cli-quota').confirm).toBeUndefined();
       expect(prepare('no-match').confirm).toBeUndefined();
       expect(del).not.toHaveBeenCalled();
     } finally {

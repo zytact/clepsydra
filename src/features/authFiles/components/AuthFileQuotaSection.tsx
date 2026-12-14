@@ -11,7 +11,11 @@ import {
 import type { AuthFileItem, ClaudeQuotaState } from '@/types';
 import { getStatusFromError } from '@/utils/quota';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
-import { isRuntimeOnlyAuthFile, type QuotaProviderType } from '@/features/authFiles/constants';
+import {
+  isReadOnlyAuthFile,
+  isRuntimeOnlyAuthFile,
+  type QuotaProviderType,
+} from '@/features/authFiles/constants';
 import { Button } from '@/components/ui/Button';
 import { IconRefreshCw } from '@/components/ui/icons';
 import { bindQuotaClasses } from '@/features/quota/types';
@@ -120,7 +124,8 @@ export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
   // Idle state already renders a clickable "click to refresh" prompt; only offer the
   // explicit refresh button once quota has been requested so it can be refreshed again.
   const showRefreshQuotaAction = quotaStatus !== 'idle';
-  const showResetQuotaAction = quota !== undefined && Boolean(adapter.canResetQuota?.(quota));
+  const showResetQuotaAction =
+    !isReadOnlyAuthFile(file) && quota !== undefined && Boolean(adapter.canResetQuota?.(quota));
   const resetQuotaAction =
     adapter.resetQuota && showResetQuotaAction ? (
       <Button
@@ -129,7 +134,7 @@ export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
         size="sm"
         className={styles.quotaResetCreditButton}
         onClick={() => {
-          if (!isRuntimeOnlyAuthFile(file)) resetQuota(file, adapter);
+          if (!isReadOnlyAuthFile(file)) resetQuota(file, adapter);
         }}
         disabled={!canUseResetQuota}
         loading={resettingQuota}

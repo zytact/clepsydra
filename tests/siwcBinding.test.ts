@@ -33,6 +33,7 @@ describe('SIWC binding', () => {
     expect(file.siwcExpiresAt).toBe('2030-01-01T00:00:00Z');
     expect(supportsSiwcBinding({ ...file, type: 'claude' })).toBe(false);
     expect(supportsSiwcBinding({ ...file, runtimeOnly: true })).toBe(false);
+    expect(supportsSiwcBinding({ ...file, quotaOnly: true })).toBe(false);
   });
 
   test.each([
