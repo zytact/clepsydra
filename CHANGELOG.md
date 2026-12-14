@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.29.7-clepsydra.1](https://github.com/zytact/clepsydra/compare/v1.29.2-clepsydra.3...v1.29.7-clepsydra.1) (2026-12-14)
+
+
+### Features
+
+* **config:** configure SSE heartbeats before the first token ([2412ac5](https://github.com/zytact/clepsydra/commit/2412ac5403c4203e260fd449316e234e3784b01d))
+* **config:** edit sources for the three model catalogs ([d4c948e](https://github.com/zytact/clepsydra/commit/d4c948e95278cd73f8b9f9a1d949bb43f90cdd3d))
+* **config:** expose the inbound request body limit ([5c2f57d](https://github.com/zytact/clepsydra/commit/5c2f57dbe90bf1f15e43dc92694c0b5a1cd4e098))
+* **config:** expose the upstream TLS handshake timeout ([d8e1ad4](https://github.com/zytact/clepsydra/commit/d8e1ad4963f2eaa3f89938d00b65a5707f7532c0))
+* **google-ultra:** support SIWG OAuth configuration and quota lookup ([ddcdf7c](https://github.com/zytact/clepsydra/commit/ddcdf7ca5375e42e8aeaa2e6e673bfc425389e74))
+* **routing:** configure session rebind policy and model exceptions ([5419a6f](https://github.com/zytact/clepsydra/commit/5419a6f68907b5638c0baf99149aa3896f0b58f7))
+* **SystemPage:** implement model search and copy functionality ([2f5ab0e](https://github.com/zytact/clepsydra/commit/2f5ab0eda009a91b7658c065f18a9c310cd5c192))
+
+
+### Bug Fixes
+
+* **auth-files:** keep upstream's new actions off quota-only logins ([fa6d349](https://github.com/zytact/clepsydra/commit/fa6d349adaebbc91dd01eda023a7b8749d705ba0))
+* **config:** align LAN discovery controls with backend behavior ([02cb672](https://github.com/zytact/clepsydra/commit/02cb67284851e6543844a060ff04154d2273dd31))
+* **config:** decode visual switch values like the backend ([2a59539](https://github.com/zytact/clepsydra/commit/2a595392a0d6072ae21bc3e658b0d16b9fd2be45))
+* **google-ultra:** normalize client version and omit quota timeline ([34951f8](https://github.com/zytact/clepsydra/commit/34951f816c2f55b736616b24c2e8e5e14c7af3d4))
+* **providers:** preserve opaque Claude cloak settings and explicit false ([5c81b07](https://github.com/zytact/clepsydra/commit/5c81b07ac92e9042d77f5b73afb1128d95c7afca))
+* **providers:** retain keyless members when editing compatible keys ([e98c945](https://github.com/zytact/clepsydra/commit/e98c945d5085bd635310fec4df8ea6deb90ea54e))
+
 ## [1.29.2-clepsydra.3](https://github.com/zytact/clepsydra/compare/v1.29.2-clepsydra.2...v1.29.2-clepsydra.3) (2026-12-03)
 
 
