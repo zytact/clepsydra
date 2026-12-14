@@ -33,6 +33,24 @@ describe('SIWC binding', () => {
     expect(file.siwcExpiresAt).toBe('2030-01-01T00:00:00Z');
     expect(supportsSiwcBinding({ ...file, type: 'claude' })).toBe(false);
     expect(supportsSiwcBinding({ ...file, runtimeOnly: true })).toBe(false);
+    expect(supportsSiwcBinding({ ...file, quotaOnly: true })).toBe(false);
+  });
+
+  test.each([
+    ['valid', false, false, 'active'],
+    ['invalid', true, true, 'invalid'],
+    ['invalid', true, false, 'invalid'],
+    ['off', true, true, 'bound'],
+    ['off', true, false, 'unbound'],
+    [undefined, true, true, 'active'],
+    [undefined, false, true, 'bound'],
+    [undefined, true, false, 'unbound'],
+    ['unexpected', false, true, 'bound'],
+  ] as const)('status=%s use=%s bound=%s displays %s', (status, use, bound, expected) => {
+    const { files } = normalizeAuthFilesResponse({
+      files: [{ name: 'codex.json', siwc_status: status, use_siwc: use, siwc_bound: bound }],
+    });
+    expect(getSiwcBindingStatus(files[0])).toBe(expected);
   });
 
   test('validates full loopback callback URLs, dynamic clients and OAuth errors', () => {

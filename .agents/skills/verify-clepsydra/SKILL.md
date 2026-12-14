@@ -7,7 +7,7 @@ description: Drive the Clepsydra management panel (React web UI in this repo) in
 
 The panel is a single-page app with hash routes (`#/quota`, `#/dashboard`, ...). It has no backend of its own. Every screen reads the v8 Management API of a CLIProxyAPI instance, so verification runs the local Vite dev server and logs it in to the live proxy.
 
-The live proxy is the user's own CLIProxyAPI; `~/dotfiles/AGENTS.md` says where it runs and how each machine reaches it. On WSL the Windows browser logs in to `http://127.0.0.1:8317`. Elsewhere set `VERIFY_BACKEND` to the proxy URL first. Its management key is `CLIPROXY_MANAGEMENT_KEY` in `~/.secrets`.
+The live proxy is the user's own CLIProxyAPI; `~/dotfiles/AGENTS.md` says where it runs and how each machine reaches it. On Windows and WSL the Windows browser logs in to `http://127.0.0.1:8317`. Elsewhere set `VERIFY_BACKEND` to the proxy URL first. Its management key is `CLIPROXY_MANAGEMENT_KEY` in `~/.secrets`.
 
 **The proxy bans an address after five wrong management keys.** Never type, guess or retry a key by hand. `drive.mjs login` reads the key from the environment, and after any failed or timed out login it writes `/tmp/verify-clepsydra/login-failed` and refuses to try again. Ask the user to check the key and the proxy address. Delete the marker only after they confirm.
 
@@ -28,11 +28,11 @@ Ready when it prints `ready: panel http://localhost:5199/  cdp 127.0.0.1:9339`. 
 
 One session at a time per state dir. `launch.sh` refuses to start while `session.env` exists. Run cleanup first, or give a second run its own `VERIFY_STATE_DIR`, `VERIFY_DEV_PORT` and `VERIFY_CDP_PORT`.
 
-On WSL the scripts drive a Windows Edge with the same commands. Read [wsl.md](wsl.md) when a WSL launch or cleanup fails.
+On Windows, run the scripts from Git Bash, never WSL. They start Edge headless on 9339 directly, keep its profile in `%LOCALAPPDATA%\verify-clepsydra\profile`, and Git Bash's `/tmp` is `%TEMP%`, where `drive.mjs` also looks. Cleanup kills Vite by the process tree listening on 5199 and Edge by its profile path. On WSL the scripts drive a Windows Edge with the same commands. Read [wsl.md](wsl.md) when a WSL launch or cleanup fails.
 
 ## Doctor
 
-Set `PROXY_URL` to the proxy as this shell reaches it. Off WSL that is `VERIFY_BACKEND`. On WSL the browser's `127.0.0.1` is Windows, so take the address WSL uses from `~/dotfiles/AGENTS.md`.
+Set `PROXY_URL` to the proxy as this shell reaches it. On Windows that is `http://127.0.0.1:8317`. Elsewhere off WSL it is `VERIFY_BACKEND`. On WSL the browser's `127.0.0.1` is Windows, so take the address WSL uses from `~/dotfiles/AGENTS.md`.
 
 ```bash
 cat /tmp/verify-clepsydra/session.env && curl -sf http://localhost:5199/ >/dev/null && echo vite-ok
@@ -103,4 +103,4 @@ It closes the browser over CDP, kills only the Vite, relay and browser processes
 
 ## Machines
 
-Proven on WSL (Ubuntu, Windows Edge headless through `cdp-relay.mjs`). The Linux branch of `launch.sh` uses `chromium` from `PATH` and has not been proven yet.
+Proven on Windows 11 (Git Bash, Edge headless with no relay) and on WSL (Ubuntu, Windows Edge headless through `cdp-relay.mjs`). The WSL route has not been re-run since its Windows helpers moved into `windows.sh`. The Linux branch of `launch.sh` uses `chromium` from `PATH` and has not been proven yet.

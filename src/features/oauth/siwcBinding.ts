@@ -1,10 +1,10 @@
 import type { AuthFileItem } from '@/types';
-import { isRuntimeOnlyAuthFile, normalizeProviderKey } from '@/features/authFiles/constants';
+import { isReadOnlyAuthFile, normalizeProviderKey } from '@/features/authFiles/constants';
 
 export function supportsSiwcBinding(file: AuthFileItem): boolean {
   return (
     file.siwcBindSupported === true &&
-    !isRuntimeOnlyAuthFile(file) &&
+    !isReadOnlyAuthFile(file) &&
     normalizeProviderKey(String(file.type ?? file.provider ?? '')) === 'codex'
   );
 }
@@ -16,9 +16,18 @@ export function listSiwcTargets(files: readonly AuthFileItem[]): AuthFileItem[] 
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 }
 
-export type SiwcBindingStatus = 'active' | 'bound' | 'unbound';
+export type SiwcBindingStatus = 'active' | 'invalid' | 'bound' | 'unbound';
 
 export function getSiwcBindingStatus(file: AuthFileItem): SiwcBindingStatus {
+  switch (file.siwcStatus) {
+    case 'valid':
+      return 'active';
+    case 'invalid':
+      return 'invalid';
+    case 'off':
+      return file.siwcBound ? 'bound' : 'unbound';
+  }
+  // Older v8 backends only report the use flag and presence of binding material.
   return file.useSiwc && file.siwcBound ? 'active' : file.siwcBound ? 'bound' : 'unbound';
 }
 

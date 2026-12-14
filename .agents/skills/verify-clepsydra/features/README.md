@@ -10,5 +10,6 @@ One file per user-facing feature of the Clepsydra panel. Each says how a user re
 | Auth files | [auth-files.md](auth-files.md) | Sidebar "Auth Files", `#/auth-files` |
 | Routing | [routing.md](routing.md) | Sidebar "Routing", `#/routing` |
 | Dashboard | [dashboard.md](dashboard.md) | Sidebar "Dashboard", `#/`, `#/dashboard` |
+| System | [system.md](system.md) | Sidebar "System Information", `#/system` |
 
 A proof covers every entry point its feature lists.
