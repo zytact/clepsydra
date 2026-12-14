@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 
-const stateDir = process.env.VERIFY_STATE_DIR ?? '/tmp/verify-clepsydra';
+const stateDir =
+  process.env.VERIFY_STATE_DIR ??
+  (process.platform === 'win32' ? join(tmpdir(), 'verify-clepsydra') : '/tmp/verify-clepsydra');
 const session = Object.fromEntries(
   readFileSync(`${stateDir}/session.env`, 'utf8')
     .split('\n')
@@ -154,7 +157,7 @@ async function navigate(page, url) {
 
 function defaultBackend() {
   if (process.env.VERIFY_BACKEND) return process.env.VERIFY_BACKEND;
-  if (process.env.WSL_DISTRO_NAME) return 'http://127.0.0.1:8317';
+  if (process.env.WSL_DISTRO_NAME || process.platform === 'win32') return 'http://127.0.0.1:8317';
   throw new Error('Set VERIFY_BACKEND to the proxy URL the browser should log in to');
 }
 

@@ -5,28 +5,44 @@ REPO="$(cd "$HERE/../../../.." && pwd)"
 STATE_DIR="${VERIFY_STATE_DIR:-/tmp/verify-clepsydra}"
 DEV_PORT="${VERIFY_DEV_PORT:-5199}"
 CDP_LOCAL_PORT="${VERIFY_CDP_PORT:-9339}"
+case "$(uname -s)" in
+  MINGW* | MSYS*) NATIVE_WINDOWS=1 ;;
+  *) NATIVE_WINDOWS= ;;
+esac
 mkdir -p "$STATE_DIR"
 
 if [ -f "$STATE_DIR/session.env" ]; then
   echo "A session already exists in $STATE_DIR. Run cleanup.sh first." >&2
   exit 1
 fi
+echo "DEV_PORT='$DEV_PORT'" >>"$STATE_DIR/session.env"
 
-(cd "$REPO" && setsid bash -c 'echo $$ >"$0/vite.pid"; exec bun run dev --port "$1" --strictPort --host 127.0.0.1' \
-  "$STATE_DIR" "$DEV_PORT" >"$STATE_DIR/vite.log" 2>&1 &)
+if [ -n "$NATIVE_WINDOWS" ]; then
+  (cd "$REPO" && bun run dev --port "$DEV_PORT" --strictPort --host 127.0.0.1 >"$STATE_DIR/vite.log" 2>&1 &)
+else
+  (cd "$REPO" && setsid bash -c 'echo $$ >"$0/vite.pid"; exec bun run dev --port "$1" --strictPort --host 127.0.0.1' \
+    "$STATE_DIR" "$DEV_PORT" >"$STATE_DIR/vite.log" 2>&1 &)
+fi
 for _ in $(seq 1 60); do
   curl -sf "http://127.0.0.1:$DEV_PORT/" >/dev/null && break
   sleep 0.5
 done
 curl -sf "http://127.0.0.1:$DEV_PORT/" >/dev/null || { echo "Vite did not start, see $STATE_DIR/vite.log" >&2; exit 1; }
 
-if [ -n "${WSL_DISTRO_NAME:-}" ]; then
-  source "$HERE/wsl.sh"
-  BROWSER="$(win_browser)" || { echo "No Windows Chromium browser found" >&2; exit 1; }
+if [ -n "${WSL_DISTRO_NAME:-}" ] || [ -n "$NATIVE_WINDOWS" ]; then
+  source "$HERE/windows.sh"
+  BROWSER="${VERIFY_BROWSER:-$(win_browser)}" || { echo "No Windows Chromium browser found" >&2; exit 1; }
   BASE="$(win_localappdata)/verify-clepsydra"
   mkdir -p "$BASE/profile"
-  PROFILE_WIN="$(wslpath -w "$BASE/profile")"
+  PROFILE_WIN="$(win_to_windows "$BASE/profile")"
   echo "PROFILE_WIN='$PROFILE_WIN'" >>"$STATE_DIR/session.env"
+fi
+
+if [ -n "$NATIVE_WINDOWS" ]; then
+  ("$BROWSER" --headless=new --remote-debugging-port="$CDP_LOCAL_PORT" \
+    --user-data-dir="$PROFILE_WIN" --no-first-run --no-default-browser-check \
+    --window-size=1440,1000 about:blank >"$STATE_DIR/browser.log" 2>&1 &)
+elif [ -n "${WSL_DISTRO_NAME:-}" ]; then
   (cd /mnt/c && "$BROWSER" --headless=new --remote-debugging-port=0 \
     --user-data-dir="$PROFILE_WIN" --no-first-run --no-default-browser-check \
     --window-size=1440,1000 about:blank >"$STATE_DIR/browser.log" 2>&1 &)

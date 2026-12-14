@@ -11,9 +11,12 @@ for pidfile in vite.pid relay.pid browser.pid; do
     rm -f "$STATE_DIR/$pidfile"
   fi
 done
-if [ -n "${WSL_DISTRO_NAME:-}" ] && [ -n "${PROFILE_WIN:-}" ]; then
-  source "$HERE/wsl.sh"
+if [ -n "${PROFILE_WIN:-}" ]; then
+  source "$HERE/windows.sh"
   win_kill_profile_browsers "$PROFILE_WIN"
+  case "$(uname -s)" in
+    MINGW* | MSYS*) [ -n "${DEV_PORT:-}" ] && win_kill_port_listener "$DEV_PORT" ;;
+  esac
 fi
 rm -f "$STATE_DIR/session.env" "$STATE_DIR/vite.log" "$STATE_DIR/browser.log" "$STATE_DIR/emulation.json"
 echo "cleaned up"
