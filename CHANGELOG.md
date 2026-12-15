@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.29.7-clepsydra.2](https://github.com/zytact/clepsydra/compare/v1.29.7-clepsydra.1...v1.29.7-clepsydra.2) (2026-12-15)
+
+
+### Features
+
+* **auth-files:** switch on keeping an account's 5-hour window rolling ([d62c513](https://github.com/zytact/clepsydra/commit/d62c513930bb2ff6ff54ba69065ef1d8c5c50dd4))
+* **auth-files:** toggle keeping an account's 5-hour window rolling ([534232b](https://github.com/zytact/clepsydra/commit/534232b574002cd4df62acf08d7ce5e0a2b60733))
+
+
+### Bug Fixes
+
+* **auth-files:** read the 5-hour window flag like the proxy and name its key in the label ([8197ebb](https://github.com/zytact/clepsydra/commit/8197ebb0eab2fb14da65a4a8c8e8e1d205da19f5))
+
 ## [1.29.7-clepsydra.1](https://github.com/zytact/clepsydra/compare/v1.29.2-clepsydra.3...v1.29.7-clepsydra.1) (2026-12-14)
 
 
