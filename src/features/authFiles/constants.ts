@@ -248,8 +248,13 @@ export const applyAuthFileWebsockets = (
 export const supportsAuthFileFiveHourWindow = (providerKey: string): boolean =>
   AUTH_FILE_FIVE_HOUR_WINDOW_PROVIDERS.has(normalizeProviderKey(providerKey));
 
-export const readAuthFileKeepFiveHourWindowRolling = (value: Record<string, unknown>): boolean =>
-  parseDisableCoolingValue(value.keep_five_hour_window_rolling) ?? false;
+const GO_TRUE_SPELLINGS = new Set(['1', 't', 'T', 'TRUE', 'true', 'True']);
+
+export const readAuthFileKeepFiveHourWindowRolling = (value: Record<string, unknown>): boolean => {
+  const stored = value.keep_five_hour_window_rolling;
+  if (typeof stored === 'boolean') return stored;
+  return typeof stored === 'string' && GO_TRUE_SPELLINGS.has(stored.trim());
+};
 
 export const supportsAuthFileSiwc = (providerKey: string): boolean =>
   normalizeProviderKey(providerKey) === 'codex';

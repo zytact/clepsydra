@@ -5,6 +5,7 @@ import {
 } from '../src/features/authFiles/hooks/useAuthFilesPrefixProxyEditor';
 import {
   readAuthFileDisableCooling,
+  readAuthFileKeepFiveHourWindowRolling,
   readAuthFileUseSiwc,
   supportsAuthFileSiwc,
 } from '../src/features/authFiles/constants';
@@ -67,6 +68,17 @@ describe('auth-file 5-hour window toggle', () => {
     expect(
       buildAuthFileFieldsPatch({ ...optedIn, keepFiveHourWindowRolling: false }, resolveError)
     ).toEqual({ keep_five_hour_window_rolling: false });
+  });
+
+  test('reads stored values the way the proxy parses them', () => {
+    for (const stored of [true, 'true', 'True', '1', 't'])
+      expect(readAuthFileKeepFiveHourWindowRolling({ keep_five_hour_window_rolling: stored })).toBe(
+        true
+      );
+    for (const stored of [false, 'yes', 'on', 1, undefined])
+      expect(readAuthFileKeepFiveHourWindowRolling({ keep_five_hour_window_rolling: stored })).toBe(
+        false
+      );
   });
 });
 

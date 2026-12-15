@@ -23,9 +23,9 @@ import {
   readAuthFileKeepFiveHourWindowRolling,
   readAuthFileUsingApi,
   readAuthFileUseSiwc,
+  supportsAuthFileFiveHourWindow,
   supportsAuthFileSiwc,
   supportsAuthFileWebsockets,
-  supportsAuthFileFiveHourWindow,
   supportsAuthFileUsingApi,
 } from '@/features/authFiles/constants';
 import {
@@ -380,9 +380,8 @@ export const buildAuthFileFieldsPatch = (
     supportsAuthFileFiveHourWindow(editor.providerKey) &&
     editor.keepFiveHourWindowRollingTouched
   ) {
-    const keep = Boolean(editor.keepFiveHourWindowRolling);
-    if (keep !== readAuthFileKeepFiveHourWindowRolling(original)) {
-      patch.keep_five_hour_window_rolling = keep;
+    if (editor.keepFiveHourWindowRolling !== readAuthFileKeepFiveHourWindowRolling(original)) {
+      patch.keep_five_hour_window_rolling = editor.keepFiveHourWindowRolling;
     }
   }
 
