@@ -13,6 +13,7 @@ import type {
   PrefixProxyEditorState,
 } from '@/features/authFiles/hooks/useAuthFilesPrefixProxyEditor';
 import {
+  supportsAuthFileFiveHourWindow,
   supportsAuthFileSiwc,
   supportsAuthFileUsingApi,
   supportsAuthFileWebsockets,
@@ -274,6 +275,23 @@ export function AuthFileDetailsSheet(props: AuthFileDetailsSheetProps) {
                         disabled={disableControls || editor.saving || !editor.json}
                         ariaLabel={t('auth_files.websockets_label')}
                         ariaDescribedBy={`${hintIdBase}-websockets`}
+                      />
+                    </div>
+                  )}
+                  {supportsAuthFileFiveHourWindow(editor.providerKey) && (
+                    <div className="form-group">
+                      <FieldLabel
+                        as="label"
+                        label={t('auth_files.keep_five_hour_window_rolling_label')}
+                        hint={t('auth_files.keep_five_hour_window_rolling_hint')}
+                        hintId={`${hintIdBase}-keepFiveHourWindowRolling`}
+                      />
+                      <ToggleSwitch
+                        checked={editor.keepFiveHourWindowRolling}
+                        onChange={(value) => onChange('keepFiveHourWindowRolling', value)}
+                        disabled={disableControls || editor.saving || !editor.json}
+                        ariaLabel={t('auth_files.keep_five_hour_window_rolling_label')}
+                        ariaDescribedBy={`${hintIdBase}-keepFiveHourWindowRolling`}
                       />
                     </div>
                   )}

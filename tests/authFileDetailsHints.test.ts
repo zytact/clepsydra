@@ -42,6 +42,8 @@ const editor = (providerKey: string): PrefixProxyEditorState => ({
   disableCoolingTouched: false,
   websockets: false,
   websocketsTouched: false,
+  keepFiveHourWindowRolling: false,
+  keepFiveHourWindowRollingTouched: false,
   useSiwc: false,
   useSiwcTouched: false,
   usingApi: false,
@@ -104,6 +106,7 @@ describe('auth file details sheet hints', () => {
     const cases = [
       [codex, copy.disable_cooling_label, copy.disable_cooling_hint],
       [codex, copy.websockets_label, copy.websockets_hint],
+      [codex, copy.keep_five_hour_window_rolling_label, copy.keep_five_hour_window_rolling_hint],
       [codex, copy.use_siwc_label, copy.use_siwc_hint],
       [xai, copy.using_api_label, copy.using_api_hint],
     ] as const;

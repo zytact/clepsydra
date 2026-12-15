@@ -44,6 +44,7 @@ export type AuthFileFieldsPatch = {
   disable_cooling?: boolean;
   'disable-cooling'?: boolean;
   websockets?: boolean;
+  keep_five_hour_window_rolling?: boolean;
   using_api?: boolean;
   use_siwc?: boolean;
   note?: string;

@@ -408,6 +408,8 @@
     "use_siwc_hint": "활성화하면 연결된 SIWC 자격 증명을 사용합니다. 끄면 SIWC만 비활성화되며 연결 데이터는 유지됩니다. 활성화하기 전에 연결을 완료하세요.",
     "websockets_label": "WebSockets (websockets)",
     "websockets_hint": "이 자격 증명에 대해 Responses API WebSocket 전송을 활성화합니다.",
+    "keep_five_hour_window_rolling_label": "5시간 창 계속 유지 (keep_five_hour_window_rolling)",
+    "keep_five_hour_window_rolling_hint": "이 계정의 5시간 창이 두 번 연속 유휴 상태로 읽히면 프록시가 가장 저렴한 모델로 아주 작은 요청 하나를 보내 창을 시작하므로 새 창이 항상 카운트다운됩니다.",
     "using_api_label": "공식 API 사용 (using_api)",
     "using_api_hint": "활성화 시 공식 xAI API를 사용하고, 비활성화 시 Grok CLI chat-proxy를 사용합니다.",
     "policy_alias_name": "별칭",
@@ -1264,6 +1266,10 @@
         "routingSessionAffinitySubagents": {
           "label": "서브에이전트 세션 어피니티",
           "hint": "기본적으로 활성화되어 있으며 세션 어피니티가 활성화된 경우에만 적용됩니다. 서브에이전트는 캐시를 재사용하기 위해 부모의 자격 증명을 상속합니다. 더 높은 동시성을 위해 자격 증명 풀 전체에 서브에이전트를 분산하려면 비활성화하세요."
+        },
+        "antigravityCliLoginKeepFiveHourWindowRolling": {
+          "label": "Antigravity CLI 로그인의 5시간 창 계속 유지",
+          "hint": "Antigravity CLI 로그인의 5시간 창이 두 번 연속 유휴 상태로 읽히면 가장 저렴한 모델로 아주 작은 agy 프롬프트를 실행해 시작하고 그 대화를 삭제합니다. CLI 로그인에는 인증 파일이 없으므로 여기서 켭니다. 기본값은 꺼짐입니다."
         },
         "saveCooldownStatus": {
           "label": "쿨다운 상태 영속화",

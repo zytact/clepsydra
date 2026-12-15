@@ -226,6 +226,10 @@ describe('v8 YAML search paths', () => {
     ['routingStrategy', 'routing.strategy'],
     ['quotaAntigravityCredits', 'oauth.providers.antigravity.antigravity-credits'],
     ['wsAuth', 'oauth.providers.aistudio.ws-auth'],
+    [
+      'antigravityCliLoginKeepFiveHourWindowRolling',
+      'oauth.providers.antigravity.cli-login-keep-five-hour-window-rolling',
+    ],
     ['codexHeaderUserAgent', 'oauth.providers.codex.header-defaults.user-agent'],
     ['codexOptimizeMultiAgentV2', 'client.codex.optimize-multi-agent-v2'],
     ['codexResponseSteering', 'upstream.codex.response-steering'],

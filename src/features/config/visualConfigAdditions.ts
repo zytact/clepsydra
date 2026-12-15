@@ -47,6 +47,11 @@ export const ADDITION_FIELDS = [
     kind: 'boolean',
   },
   {
+    key: 'antigravityCliLoginKeepFiveHourWindowRolling',
+    path: 'oauth.providers.antigravity.cli-login-keep-five-hour-window-rolling'.split('.'),
+    kind: 'boolean',
+  },
+  {
     key: 'saveCooldownStatus',
     path: 'routing.cooldown.save-cooldown-status'.split('.'),
     kind: 'boolean',

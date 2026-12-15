@@ -408,6 +408,8 @@
     "use_siwc_hint": "Etkinleştirildiğinde Bağlı SIWC Kimlik Bilgisini Kullanır. Kapatmak Yalnızca SIWC'yi Devre Dışı Bırakır ve Bağlama Verilerini Korur. Etkinleştirmeden Önce Bağlamayı Tamamla.",
     "websockets_label": "WebSockets (websockets)",
     "websockets_hint": "Bu Kimlik Bilgisi için Responses API WebSocket Taşımasını Etkinleştir.",
+    "keep_five_hour_window_rolling_label": "5 Saatlik Pencereyi Sürekli Başlat (keep_five_hour_window_rolling)",
+    "keep_five_hour_window_rolling_hint": "Bu Hesabın 5 Saatlik Penceresi Art Arda İki Okumada Boşta Görünürse, Proxy Onu En Ucuz Modele Tek Bir Küçük İstekle Başlatır; Böylece Her Zaman Yeni Bir Pencere Geri Sayar.",
     "using_api_label": "Resmi API Kullan (using_api)",
     "using_api_hint": "Etkinse Resmi xAI API Kullanılır. Devre Dışıysa Grok CLI Chat-Proxy Kullanılır.",
     "policy_alias_name": "Takma Ad",
@@ -1264,6 +1266,10 @@
         "routingSessionAffinitySubagents": {
           "label": "Alt Ajan Oturum Yakınlığı",
           "hint": "Varsayılan Etkin. Yalnızca Oturum Yakınlığı Açıkken Etkilidir. Alt Ajanlar Önbellekleri Yeniden Kullanmak için Üstlerinin Kimlik Bilgisini Devralır. Daha Fazla Eşzamanlılık için Alt Ajanları Kimlik Bilgisi Havuzuna Dağıtmak Üzere Kapat."
+        },
+        "antigravityCliLoginKeepFiveHourWindowRolling": {
+          "label": "Antigravity CLI Girişinin 5 Saatlik Pencerelerini Sürekli Başlat",
+          "hint": "Antigravity CLI Girişinin 5 Saatlik Penceresi Art Arda İki Okumada Boşta Görünürse, En Ucuz Modelde Tek Bir Küçük agy İstemiyle Başlat ve O Konuşmayı Sil. CLI Girişinin Kimlik Dosyası Olmadığından Burada Açılır. Varsayılan Olarak Kapalı."
         },
         "saveCooldownStatus": {
           "label": "Soğuma Durumunu Kalıcı Tut",
