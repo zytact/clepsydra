@@ -41,7 +41,7 @@ describe('OAuth behavior configuration UI', () => {
     const additions = CONFIG_FIELD_SEARCH_INDEX.filter((entry) =>
       entry.labelKey.includes('.additions.')
     );
-    expect(additions).toHaveLength(38);
+    expect(additions).toHaveLength(39);
     for (const entry of additions) {
       const own = sections[entry.sectionId];
       const anchor = `id="cfg-field-${entry.fieldId}"`;

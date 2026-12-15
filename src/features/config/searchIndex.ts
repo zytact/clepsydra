@@ -54,6 +54,14 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
     yamlKeys: ['routing', 'cooldown', 'save-cooldown-status'],
   },
   {
+    fieldId: 'antigravityCliLoginKeepFiveHourWindowRolling',
+    sectionId: 'advanced',
+    labelKey: L('additions.antigravityCliLoginKeepFiveHourWindowRolling.label'),
+    hintKey: L('additions.antigravityCliLoginKeepFiveHourWindowRolling.hint'),
+    yamlKeys: ['oauth', 'providers', 'antigravity', 'cli-login-keep-five-hour-window-rolling'],
+    keywords: ['5h', 'quota', 'window', 'idle', 'rolling', 'agy'],
+  },
+  {
     fieldId: 'transientErrorCooldownSeconds',
     sectionId: 'network',
     labelKey: L('additions.transientErrorCooldownSeconds.label'),

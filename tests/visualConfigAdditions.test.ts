@@ -175,6 +175,17 @@ describe('visual config additions', () => {
     }
   });
 
+  test('Antigravity CLI login keeps its 5-hour windows rolling only once switched on', () => {
+    const yaml = 'oauth: {providers: {antigravity: {cli-login-quota: true}}}';
+    expect(runVisualConfig(yaml).visualValues.antigravityCliLoginKeepFiveHourWindowRolling).toBe(
+      false
+    );
+    const config = runVisualConfig(yaml, [{ antigravityCliLoginKeepFiveHourWindowRolling: true }]);
+    expect(parseDocument(config.applyVisualChangesToYaml(yaml)).toJS().oauth.providers).toEqual({
+      antigravity: { 'cli-login-quota': true, 'cli-login-keep-five-hour-window-rolling': true },
+    });
+  });
+
   test('missing defaults, explicit false override, null parents, negative cooling and optional blanks', () => {
     const config = runVisualConfig('routing: null\n', [
       { routingSessionAffinitySubagents: false, transientErrorCooldownSeconds: '-10' },

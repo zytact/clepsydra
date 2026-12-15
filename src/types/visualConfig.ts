@@ -171,6 +171,7 @@ export type VisualConfigValues = {
   devinModelCatalog: string;
   routingSessionAffinitySubagents: boolean;
   saveCooldownStatus: boolean;
+  antigravityCliLoginKeepFiveHourWindowRolling: boolean;
   transientErrorCooldownSeconds: string;
   videoResultAuthCacheTTL: string;
   claudeHeaderTimezone: string;
@@ -291,6 +292,7 @@ export const DEFAULT_VISUAL_VALUES: VisualConfigValues = {
   devinModelCatalog: '',
   routingSessionAffinitySubagents: true,
   saveCooldownStatus: false,
+  antigravityCliLoginKeepFiveHourWindowRolling: false,
   transientErrorCooldownSeconds: '',
   videoResultAuthCacheTTL: '',
   claudeHeaderTimezone: '',

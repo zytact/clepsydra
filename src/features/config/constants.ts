@@ -124,6 +124,7 @@ export const FIELD_VALUE_KEYS: Record<string, readonly string[]> = {
   devinModelCatalog: ['devinModelCatalog'],
   routingSessionAffinitySubagents: ['routingSessionAffinitySubagents'],
   saveCooldownStatus: ['saveCooldownStatus'],
+  antigravityCliLoginKeepFiveHourWindowRolling: ['antigravityCliLoginKeepFiveHourWindowRolling'],
   transientErrorCooldownSeconds: ['transientErrorCooldownSeconds'],
   videoResultAuthCacheTTL: ['videoResultAuthCacheTTL'],
   claudeHeaderTimezone: ['claudeHeaderTimezone'],

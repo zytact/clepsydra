@@ -71,6 +71,7 @@ export const TRUTHY_TEXT_VALUES = new Set(['true', '1', 'yes', 'y', 'on']);
 export const FALSY_TEXT_VALUES = new Set(['false', '0', 'no', 'n', 'off']);
 export const AUTH_FILE_WEBSOCKET_PROVIDERS = new Set(['codex', 'xai']);
 export const AUTH_FILE_USING_API_PROVIDERS = new Set(['xai']);
+export const AUTH_FILE_FIVE_HOUR_WINDOW_PROVIDERS = new Set(['claude', 'codex', 'antigravity']);
 export const AUTH_FILE_MANUAL_REFRESH_PROVIDERS = new Set([
   'copilot',
   'meta',
@@ -243,6 +244,12 @@ export const applyAuthFileWebsockets = (
   next.websockets = websockets;
   return next;
 };
+
+export const supportsAuthFileFiveHourWindow = (providerKey: string): boolean =>
+  AUTH_FILE_FIVE_HOUR_WINDOW_PROVIDERS.has(normalizeProviderKey(providerKey));
+
+export const readAuthFileKeepFiveHourWindowRolling = (value: Record<string, unknown>): boolean =>
+  parseDisableCoolingValue(value.keep_five_hour_window_rolling) ?? false;
 
 export const supportsAuthFileSiwc = (providerKey: string): boolean =>
   normalizeProviderKey(providerKey) === 'codex';

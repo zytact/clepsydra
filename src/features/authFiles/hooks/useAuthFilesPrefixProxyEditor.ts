@@ -20,10 +20,12 @@ import {
   parsePriorityValue,
   readAuthFileDisableCooling,
   readAuthFileWebsockets,
+  readAuthFileKeepFiveHourWindowRolling,
   readAuthFileUsingApi,
   readAuthFileUseSiwc,
   supportsAuthFileSiwc,
   supportsAuthFileWebsockets,
+  supportsAuthFileFiveHourWindow,
   supportsAuthFileUsingApi,
 } from '@/features/authFiles/constants';
 import {
@@ -51,6 +53,7 @@ export type PrefixProxyEditorField =
   | 'weight'
   | 'disableCooling'
   | 'websockets'
+  | 'keepFiveHourWindowRolling'
   | 'usingApi'
   | 'useSiwc'
   | 'note'
@@ -80,6 +83,8 @@ export type PrefixProxyEditorState = {
   disableCoolingTouched: boolean;
   websockets: boolean;
   websocketsTouched: boolean;
+  keepFiveHourWindowRolling: boolean;
+  keepFiveHourWindowRollingTouched: boolean;
   useSiwc: boolean;
   useSiwcTouched: boolean;
   usingApi: boolean;
@@ -371,6 +376,16 @@ export const buildAuthFileFieldsPatch = (
     }
   }
 
+  if (
+    supportsAuthFileFiveHourWindow(editor.providerKey) &&
+    editor.keepFiveHourWindowRollingTouched
+  ) {
+    const keep = Boolean(editor.keepFiveHourWindowRolling);
+    if (keep !== readAuthFileKeepFiveHourWindowRolling(original)) {
+      patch.keep_five_hour_window_rolling = keep;
+    }
+  }
+
   if (supportsAuthFileUsingApi(editor.providerKey) && editor.usingApiTouched) {
     const originalUsingApi = readAuthFileUsingApi(original);
     const nextUsingApi = Boolean(editor.usingApi);
@@ -470,6 +485,10 @@ const buildPrefixProxyUpdatedText = (
     next = applyAuthFileWebsockets(next, patch.websockets);
   }
 
+  if (patch.keep_five_hour_window_rolling !== undefined) {
+    next.keep_five_hour_window_rolling = patch.keep_five_hour_window_rolling;
+  }
+
   if (patch.using_api !== undefined) {
     next = applyAuthFileUsingApi(next, patch.using_api);
   }
@@ -550,6 +569,8 @@ export function useAuthFilesPrefixProxyEditor(
       disableCoolingTouched: false,
       websockets: false,
       websocketsTouched: false,
+      keepFiveHourWindowRolling: false,
+      keepFiveHourWindowRollingTouched: false,
       useSiwc: false,
       useSiwcTouched: false,
       usingApi: false,
@@ -607,6 +628,8 @@ export function useAuthFilesPrefixProxyEditor(
         ? readAuthFileWebsockets(json)
         : false;
       const usingApi = supportsAuthFileUsingApi(providerKey) ? readAuthFileUsingApi(json) : false;
+      const keepFiveHourWindowRolling =
+        supportsAuthFileFiveHourWindow(providerKey) && readAuthFileKeepFiveHourWindowRolling(json);
       const note = typeof json.note === 'string' ? json.note : '';
       const excludedModelsText = readExcludedModels(json).join('\n');
       const headers = json.headers;
@@ -638,6 +661,8 @@ export function useAuthFilesPrefixProxyEditor(
           disableCoolingTouched: false,
           websockets,
           websocketsTouched: false,
+          keepFiveHourWindowRolling,
+          keepFiveHourWindowRollingTouched: false,
           useSiwc: supportsAuthFileSiwc(providerKey) && readAuthFileUseSiwc(json),
           useSiwcTouched: false,
           usingApi,
@@ -701,6 +726,13 @@ export function useAuthFilesPrefixProxyEditor(
       }
       if (field === 'websockets') {
         return { ...prev, websockets: Boolean(value), websocketsTouched: true };
+      }
+      if (field === 'keepFiveHourWindowRolling') {
+        return {
+          ...prev,
+          keepFiveHourWindowRolling: Boolean(value),
+          keepFiveHourWindowRollingTouched: true,
+        };
       }
       if (field === 'useSiwc') {
         return { ...prev, useSiwc: Boolean(value), useSiwcTouched: true };

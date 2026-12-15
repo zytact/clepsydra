@@ -29,6 +29,8 @@ const makeEditor = (json: Record<string, unknown>, weight: string): PrefixProxyE
   disableCoolingTouched: false,
   websockets: false,
   websocketsTouched: false,
+  keepFiveHourWindowRolling: false,
+  keepFiveHourWindowRollingTouched: false,
   useSiwc: false,
   useSiwcTouched: false,
   usingApi: false,
@@ -43,6 +45,30 @@ const makeEditor = (json: Record<string, unknown>, weight: string): PrefixProxyE
 });
 
 const resolveError = (key: string) => key;
+
+describe('auth-file 5-hour window toggle', () => {
+  test('opts in only Claude, Codex and Antigravity files, and only once toggled', () => {
+    const editor = {
+      ...makeEditor({}, ''),
+      keepFiveHourWindowRolling: true,
+      keepFiveHourWindowRollingTouched: true,
+    };
+    for (const providerKey of ['claude', 'codex', 'antigravity']) {
+      expect(buildAuthFileFieldsPatch({ ...editor, providerKey }, resolveError)).toEqual({
+        keep_five_hour_window_rolling: true,
+      });
+    }
+    expect(buildAuthFileFieldsPatch({ ...editor, providerKey: 'xai' }, resolveError)).toEqual({});
+    expect(
+      buildAuthFileFieldsPatch({ ...editor, keepFiveHourWindowRollingTouched: false }, resolveError)
+    ).toEqual({});
+    const optedIn = { ...editor, json: { keep_five_hour_window_rolling: true } };
+    expect(buildAuthFileFieldsPatch(optedIn, resolveError)).toEqual({});
+    expect(
+      buildAuthFileFieldsPatch({ ...optedIn, keepFiveHourWindowRolling: false }, resolveError)
+    ).toEqual({ keep_five_hour_window_rolling: false });
+  });
+});
 
 describe('auth-file SIWC toggle', () => {
   test('is Codex-only and reads stored boolean-compatible values', () => {

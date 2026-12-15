@@ -170,6 +170,20 @@ export function SectionAdvanced({
               disabled={disabled}
               onChange={(quotaAntigravityCredits) => onChange({ quotaAntigravityCredits })}
             />
+            <ToggleSetting
+              fieldId="antigravityCliLoginKeepFiveHourWindowRolling"
+              label={t(
+                'config_management.visual.additions.antigravityCliLoginKeepFiveHourWindowRolling.label'
+              )}
+              description={t(
+                'config_management.visual.additions.antigravityCliLoginKeepFiveHourWindowRolling.hint'
+              )}
+              checked={values.antigravityCliLoginKeepFiveHourWindowRolling}
+              disabled={disabled}
+              onChange={(antigravityCliLoginKeepFiveHourWindowRolling) =>
+                onChange({ antigravityCliLoginKeepFiveHourWindowRolling })
+              }
+            />
           </SettingList>
           <SettingList
             title={t('config_management.visual.sections.system.antigravity_sensitive_words')}

@@ -408,6 +408,8 @@
     "use_siwc_hint": "Use the bound SIWC credential when enabled. Turning this off only disables SIWC and preserves binding data. Complete binding before enabling.",
     "websockets_label": "WebSockets (websockets)",
     "websockets_hint": "Enable Responses API websocket transport for this credential.",
+    "keep_five_hour_window_rolling_label": "Keep 5-hour window rolling",
+    "keep_five_hour_window_rolling_hint": "When this account's 5-hour window reads idle twice in a row, the proxy starts it with one tiny request on the cheapest model, so a fresh window is always counting down. Saved as keep_five_hour_window_rolling.",
     "using_api_label": "Use official API (using_api)",
     "using_api_hint": "Use the official xAI API when enabled; use Grok CLI chat-proxy when disabled.",
     "policy_alias_name": "Alias",
@@ -1264,6 +1266,10 @@
         "routingSessionAffinitySubagents": {
           "label": "Subagent session affinity",
           "hint": "Enabled by default; only effective when session affinity is enabled. Subagents inherit their parent's credential to reuse caches. Disable to distribute subagents across the credential pool for greater concurrency."
+        },
+        "antigravityCliLoginKeepFiveHourWindowRolling": {
+          "label": "Keep the Antigravity CLI login's 5-hour windows rolling",
+          "hint": "When the Antigravity CLI login's 5-hour window reads idle twice in a row, run one tiny agy prompt on the cheapest model to start it, then delete that conversation. The CLI login has no auth file, so it opts in here. Off by default."
         },
         "saveCooldownStatus": {
           "label": "Persist cooldown status",
